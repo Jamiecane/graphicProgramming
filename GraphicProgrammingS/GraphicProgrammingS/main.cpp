@@ -2,6 +2,8 @@
 
 //Scorpions body parts
 GLUquadricObj* torso;
+GLUquadricObj* tail[3];
+
 
 const float BASE_HEIGHT = 0.2;
 const float LOWER_ARM_LENGTH = 1.5;
@@ -68,62 +70,89 @@ void rotate() {
     glutPostRedisplay();
 }
 
-
-void ThirdUpperArm() {
+void drawCube(float x, float y, float z, GLUquadricObj* outObj) {
     glPushMatrix();
-    //  glRotatef(-45, 0.0, 0.0, 1.0);
-    glTranslatef(0.0, (UPPER_ARM_LENGTH * 0.5), 0.0);
-    glScalef(0.1, UPPER_ARM_LENGTH, 0.1);
-    //glutWireCube(1.0);
-    arrayCube();
-    glPopMatrix();
-}
-
-
-void drawUpperArm() {
-    glPushMatrix();
-    glRotatef(-45, 0.0, 0.0, 1.0);
-    glTranslatef(0.0, (UPPER_ARM_LENGTH * 0.5), 0.0);
-    glScalef(0.1, UPPER_ARM_LENGTH, 0.1);
-    //glutWireCube(1.0); 
-    arrayCube();
-    glPopMatrix();
-}
-
-void drawLowerArm() {
-    glPushMatrix();
-    glTranslatef(0.0, (LOWER_ARM_LENGTH * 0.5), 0.0);
-    glScalef(0.2, LOWER_ARM_LENGTH, 0.2);
-    //glutWireCube(1.0); 
-    arrayCube();
-    glPopMatrix();
-}
-//torso 
-void drawTorso() {
-    glPushMatrix();
-    glScalef(2.0, 0.4, 1.0);
-    torso = gluNewQuadric();
-    gluQuadricDrawStyle(torso, GLU_FILL);
-    gluQuadricNormals(torso, GLU_SMOOTH);
+    glScalef(x, y, z);
+    outObj = gluNewQuadric();
+    gluQuadricDrawStyle(outObj, GLU_FILL);
+    gluQuadricNormals(outObj, GLU_SMOOTH);
     glutSolidCube(1.0);
     glPopMatrix();
 }
 
+//draw upper/lower arms
+
+//void ThirdUpperArm() {
+//    glPushMatrix();
+//    //  glRotatef(-45, 0.0, 0.0, 1.0);
+//    glTranslatef(0.0, (UPPER_ARM_LENGTH * 0.5), 0.0);
+//    glScalef(0.1, UPPER_ARM_LENGTH, 0.1);
+//    //glutWireCube(1.0);
+//    arrayCube();
+//    glPopMatrix();
+//}
+//
+//
+//void drawUpperArm() {
+//    glPushMatrix();
+//    glRotatef(-45, 0.0, 0.0, 1.0);
+//    glTranslatef(0.0, (UPPER_ARM_LENGTH * 0.5), 0.0);
+//    glScalef(0.1, UPPER_ARM_LENGTH, 0.1);
+//    //glutWireCube(1.0); 
+//    arrayCube();
+//    glPopMatrix();
+//}
+//
+//void drawLowerArm() {
+//    glPushMatrix();
+//    glTranslatef(0.0, (LOWER_ARM_LENGTH * 0.5), 0.0);
+//    glScalef(0.2, LOWER_ARM_LENGTH, 0.2);
+//    //glutWireCube(1.0); 
+//    arrayCube();
+//    glPopMatrix();
+//}
+//torso 
+
+void drawTorso() {
+
+    drawCube(2.0, 0.4, 1.0, torso);
+}
+
+//drawRobot method
+
+//void drawRobot() {
+//
+//    glRotatef(angle[0], 0.0, 1.0, 0.0);
+//    drawTorso();
+//    glTranslatef(0.0, (BASE_HEIGHT * 0.5), 0.0);
+//    glRotatef(angle[1], 0.0, 0.0, 1.0);
+//    drawLowerArm();
+//    glTranslatef(0.0, LOWER_ARM_LENGTH, 0.0);
+//    glRotatef(angle[2], 0.0, 0.0, 1.0);
+//    drawUpperArm();
+//
+//    glRotatef(-45, 0.0, 0.0, 1.0); //3
+//    glTranslatef(0.0, UPPER_ARM_LENGTH, 0.0); //2
+//    glRotatef(angle[3], 0.0, 0.0, 1.0);
+//    ThirdUpperArm(); //1
+//    glPopMatrix();
+//}
+
+//Draws all segments of the tail
 void drawTail() {
 
-    glRotatef(angle[0], 0.0, 1.0, 0.0);
-    drawTorso();
-    glTranslatef(0.0, (BASE_HEIGHT * 0.5), 0.0);
-    glRotatef(angle[1], 0.0, 0.0, 1.0);
-    drawLowerArm();
-    glTranslatef(0.0, LOWER_ARM_LENGTH, 0.0);
-    glRotatef(angle[2], 0.0, 0.0, 1.0);
-    drawUpperArm();
+    glPushMatrix();
 
-    glRotatef(-45, 0.0, 0.0, 1.0); //3
-    glTranslatef(0.0, UPPER_ARM_LENGTH, 0.0); //2
-    glRotatef(angle[3], 0.0, 0.0, 1.0);
-    ThirdUpperArm(); //1
+    glTranslatef(1.2, 0.5, 0.0);
+    glRotatef(-45, 0.0, 0.0, 1.0);
+    drawCube(0.5, 0.5, 0.5, tail[0]);
+    glTranslatef(0.0, 0.5, 0.0);
+    glRotatef(45, 0.0, 0.0, 1.0);
+    drawCube(0.5, 0.5, 0.5, tail[1]);
+    glTranslatef(-0.25, 0.5, 0.0); 
+    glRotatef(45, 0.0, 0.0, 1.0);
+    drawCube(0.5, 0.5, 0.5, tail[2]);
+
     glPopMatrix();
 }
 
@@ -131,11 +160,9 @@ void drawScorpion() {
     //scorpion push
     glPushMatrix();
 
+    drawTorso();
     drawTail();
 
-    glPushMatrix();
-    glTranslatef(2.0, 1.0, 0.0);
-    drawTorso();
 
     //scorpion pop
     glPopMatrix();
@@ -145,7 +172,7 @@ void display() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
-    gluLookAt(0.0, 1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
+    gluLookAt(0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
     drawScorpion();
 
     //light is rotating with object
