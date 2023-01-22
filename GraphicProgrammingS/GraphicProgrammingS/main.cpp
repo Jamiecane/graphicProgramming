@@ -1,9 +1,15 @@
 #include <glut.h>
+#include <iostream>
 
 //Scorpions body parts
 GLUquadricObj* torso;
-GLUquadricObj* tail[3];
+GLUquadricObj* tail[4];
+GLUquadricObj* leg[1][3];
 
+GLdouble cameraPos[3] = { 0.0, 2.0, 2.0 };
+
+int xCentre;
+int yCentre;
 
 const float BASE_HEIGHT = 0.2;
 const float LOWER_ARM_LENGTH = 1.5;
@@ -145,44 +151,90 @@ void drawTail() {
 
     glTranslatef(1.2, 0.5, 0.0);
     glRotatef(-45, 0.0, 0.0, 1.0);
-    drawCube(0.5, 0.5, 0.5, tail[0]);
+    drawCube(0.5, 0.8, 0.5, tail[0]);
     glTranslatef(0.0, 0.5, 0.0);
     glRotatef(45, 0.0, 0.0, 1.0);
     drawCube(0.5, 0.5, 0.5, tail[1]);
     glTranslatef(-0.25, 0.5, 0.0); 
     glRotatef(45, 0.0, 0.0, 1.0);
-    drawCube(0.5, 0.5, 0.5, tail[2]);
+    drawCube(0.5, 1.0, 0.5, tail[2]);
+    glTranslatef(-0.25, 0.5, 0.0);
+    glRotatef(45, 0.0, 0.0, 1.0);
+    drawCube(0.5, 0.7, 0.5, tail[3]);
 
     glPopMatrix();
+}
+
+void drawLeg() {
+
+    glPushMatrix();
+
+    glTranslatef(0.0, 0.0, 0.6);
+    //glRotatef(-45, 0.0, 0.0, 1.0);
+    drawCube(0.3, 0.3, 0.3, leg[0][0]);
+    glTranslatef(0.0, 0.3, 0.3);
+    glRotatef(-45, 1, 0.0, 0.0);
+    drawCube(0.3, 0.3, 0.7, leg[0][1]);
+    glTranslatef(0.0, -0.2, 0.3);
+    glRotatef(90, 1.0, 0.0, 0.0);
+    drawCube(0.3, 0.3, 0.6, leg[0][2]);
+    glTranslatef(0.0, -0.1, 0.45);
+    glRotatef(30, 1.0, 0.0, 0.0);
+    drawCube(0.3, 0.3, 0.6, leg[0][2]);
+
+    glPopMatrix();
+
 }
 
 void drawScorpion() {
     //scorpion push
     glPushMatrix();
 
+    //glRotatef(90, 0.0, 0.0, 1.0);
     drawTorso();
     drawTail();
-
+    drawLeg();
 
     //scorpion pop
     glPopMatrix();
 }
 
+
+
+void mouseMove(int x_, int y_) {
+
+    GLdouble deltaX = x_ - xCentre;
+    GLdouble deltaY = y_ - yCentre;
+
+    deltaX /= 100;
+    deltaY /= 100;
+
+    cameraPos[0] = deltaX;
+    cameraPos[1] = deltaY;
+
+  //  std::cout << "Camera Pos: " << deltaX << " " << deltaY << std::endl; 
+
+}
+
+
+
 void display() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
-    gluLookAt(0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
+    gluLookAt(cameraPos[0], cameraPos[1], cameraPos[2], 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
     drawScorpion();
 
     //light is rotating with object
-    //glEnable(GL_LIGHTING);
-    //glEnable(GL_LIGHT0);
-    //GLfloat light_pos[] = { 5.0, 3.0, 1.0, 1.0 };
-    //glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
+    glEnable(GL_LIGHTING);
+    glEnable(GL_LIGHT0);
+    GLfloat light_pos[] = { 5.0, 3.0, 1.0, 1.0 };
+    glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
 
     glutSwapBuffers();
 }
+
+
 
 void init() {
     glClearColor(0.0, 0.0, 0.0, 0.0);
@@ -197,15 +249,20 @@ int main(int argc, char** argv) {
     angle[0] = 0;
     angle[1] = 360;
     angle[2] = 315;
-
     angle[3] = 0;
+
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
     glutInitWindowSize(1000, 1000);
     glutInitWindowPosition(1000, 200);
     glutCreateWindow("Transformations");
+
+    xCentre = glutGet(GLUT_WINDOW_WIDTH) / 2;
+    yCentre = glutGet(GLUT_WINDOW_HEIGHT) / 2;
+
     glutDisplayFunc(display);
     init();
     glutIdleFunc(rotate);
+    glutPassiveMotionFunc(mouseMove);
     glutMainLoop();
 }
