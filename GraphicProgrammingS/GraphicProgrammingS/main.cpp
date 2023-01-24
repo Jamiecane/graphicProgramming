@@ -3,10 +3,17 @@
 
 //Scorpions body parts
 GLUquadricObj* torso;
-GLUquadricObj* tail[4];
-GLUquadricObj* leg[1][3];
+GLUquadricObj* tail[5];
+GLUquadricObj* leg[6][4];
+GLUquadricObj* head;
+GLUquadricObj* pincer[2][4];
 
 GLdouble cameraPos[3] = { 0.0, 2.0, 2.0 };
+
+GLfloat scorpionPos[3] = { 0.0, 0.0, 0.0 };
+GLfloat scorpionVel[3] = { 0.0, 0.0, 0.0 };
+GLfloat scorpionRot[4] = { 0.0, 0.0, 0.0, 0.0 };
+GLfloat scorpionAngle = 0.0;
 
 int xCentre;
 int yCentre;
@@ -14,6 +21,8 @@ int yCentre;
 const float BASE_HEIGHT = 0.2;
 const float LOWER_ARM_LENGTH = 1.5;
 const float UPPER_ARM_LENGTH = 0.5;
+
+
 
 float angle[4];
 bool lowerArmDown = true;
@@ -121,7 +130,30 @@ void drawCube(float x, float y, float z, GLUquadricObj* outObj) {
 
 void drawTorso() {
 
-    drawCube(2.0, 0.4, 1.0, torso);
+    drawCube(2.5, 0.4, 1.0, torso);
+}
+
+void drawHead() {
+
+
+    glPushMatrix();
+
+    glTranslatef(-1.5, 0.0, 0.0);
+    drawCube(0.5, 0.5, 0.5, head);
+
+    glPopMatrix();
+}
+
+
+void drawCone(GLdouble base, GLdouble height, GLint slices, GLint stacks, GLUquadricObj* outObj) {
+
+    glPushMatrix();
+    outObj = gluNewQuadric();
+    gluQuadricDrawStyle(outObj, GLU_FILL);
+    gluQuadricNormals(outObj, GLU_SMOOTH);
+    glutSolidCone(base, height, slices, stacks);
+    glPopMatrix();
+
 }
 
 //drawRobot method
@@ -149,7 +181,7 @@ void drawTail() {
 
     glPushMatrix();
 
-    glTranslatef(1.2, 0.5, 0.0);
+    glTranslatef(1.4, 0.35, 0.0);
     glRotatef(-45, 0.0, 0.0, 1.0);
     drawCube(0.5, 0.8, 0.5, tail[0]);
     glTranslatef(0.0, 0.5, 0.0);
@@ -158,32 +190,96 @@ void drawTail() {
     glTranslatef(-0.25, 0.5, 0.0); 
     glRotatef(45, 0.0, 0.0, 1.0);
     drawCube(0.5, 1.0, 0.5, tail[2]);
-    glTranslatef(-0.25, 0.5, 0.0);
+    glTranslatef(-0.25, 0.55, 0.0);
     glRotatef(45, 0.0, 0.0, 1.0);
     drawCube(0.5, 0.7, 0.5, tail[3]);
+
+    glTranslatef(0.0, 0.35, 0.0);
+    glRotatef(-90, 1.0, 0.0, 0.0);
+    drawCone(0.25, 0.6, 20, 10, tail[4]);
 
     glPopMatrix();
 }
 
-void drawLeg() {
+void drawLeg(const int legID) {
 
     glPushMatrix();
 
     glTranslatef(0.0, 0.0, 0.6);
     //glRotatef(-45, 0.0, 0.0, 1.0);
-    drawCube(0.3, 0.3, 0.3, leg[0][0]);
+    drawCube(0.3, 0.3, 0.3, leg[legID][0]);
     glTranslatef(0.0, 0.3, 0.3);
     glRotatef(-45, 1, 0.0, 0.0);
-    drawCube(0.3, 0.3, 0.7, leg[0][1]);
+    drawCube(0.3, 0.3, 0.7, leg[legID][1]);
     glTranslatef(0.0, -0.2, 0.3);
     glRotatef(90, 1.0, 0.0, 0.0);
-    drawCube(0.3, 0.3, 0.6, leg[0][2]);
+    drawCube(0.3, 0.3, 0.6, leg[legID][2]);
     glTranslatef(0.0, -0.1, 0.45);
     glRotatef(30, 1.0, 0.0, 0.0);
-    drawCube(0.3, 0.3, 0.6, leg[0][2]);
+    drawCube(0.3, 0.3, 0.6, leg[legID][3]);
 
     glPopMatrix();
 
+}
+
+void drawPincer(const int pincerID) {
+
+    glPushMatrix();
+
+    glTranslatef(-1.3, -0.1, 0.5);
+    glRotatef(45, 0.0, 1.0, 1.0);
+    drawCube(0.6, 0.3, 0.3, pincer[pincerID][0]);
+
+    glTranslatef(-0.6, 0.1, 0.0);
+    glRotatef(-45, 0.0, 1.0, 1.0);
+    drawCube(0.6, 0.3, 0.5, pincer[pincerID][1]);
+
+    glTranslatef(-0.42, 0.05, 0.1);
+    drawCube(0.25, 0.1, 0.10, pincer[pincerID][2]);
+
+    glTranslatef(0.0, 0.0, -0.2);
+    drawCube(0.25, 0.1, 0.10, pincer[pincerID][3]);
+
+    glPopMatrix();
+
+}
+
+void drawAllPincers() {
+
+    glPushMatrix();
+
+    drawPincer(0);
+
+    glRotatef(180, 0.0, 0.0, 1.0);
+    glRotatef(-90, 1.0, 0.0, 0.0);
+    drawPincer(1);
+
+    glPopMatrix();
+}
+
+void drawAllLegs() {
+
+    glPushMatrix();
+
+    glTranslatef(-1.0, 0.0, 0.0);
+    drawLeg(0);
+    glTranslatef(1.0, 0.0, 0.0);
+    drawLeg(1);
+    glTranslatef(1.0, 0.0, 0.0);
+    drawLeg(2);
+
+    glTranslatef(0.0, 0.0, 0.0);
+    glRotatef(-180, 0.0, 1.0, 0.0);
+    //glRotatef(180, 0.0, 1.0, 0.0);
+    drawLeg(3);
+    glTranslatef(1.0, 0.0, 0.0);
+    //glRotatef(180, 0.0, 1.0, 0.0);
+    drawLeg(4);
+    glTranslatef(1.0, 0.0, 0.0);
+    //glRotatef(180, 0.0, 1.0, 0.0);
+    drawLeg(5);
+
+    glPopMatrix();
 }
 
 void drawScorpion() {
@@ -191,14 +287,19 @@ void drawScorpion() {
     glPushMatrix();
 
     //glRotatef(90, 0.0, 0.0, 1.0);
+    
+    glTranslatef(scorpionPos[0], scorpionPos[1], scorpionPos[2]);
+    glRotatef(scorpionAngle, scorpionRot[1], scorpionRot[2], scorpionRot[3]);
+
     drawTorso();
+    drawHead();
     drawTail();
-    drawLeg();
+    drawAllLegs();
+    drawAllPincers();
 
     //scorpion pop
     glPopMatrix();
 }
-
 
 
 void mouseMove(int x_, int y_) {
@@ -216,6 +317,56 @@ void mouseMove(int x_, int y_) {
 
 }
 
+void keyPressed(unsigned char key, int x, int y) {
+
+    switch (key) {
+    case 'w':
+        scorpionVel[0] = -0.1;
+        scorpionPos[0] += scorpionVel[0];
+        break;
+    case 's':
+        scorpionVel[0] = 0.1;
+        scorpionPos[0] += scorpionVel[0];
+        break;
+    case 'a':
+        scorpionVel[2] = 0.1;
+        scorpionPos[2] += scorpionVel[2];
+        break;
+    case 'd':
+        scorpionVel[2] = -0.1;
+        scorpionPos[2] += scorpionVel[2];
+        break;
+
+    case 'q':
+        scorpionRot[0] = 1.0;
+        scorpionRot[1] = 0.0;
+        scorpionRot[2] = 1.0;
+        scorpionRot[3] = 0.0;
+        scorpionAngle += scorpionRot[0];
+        break;
+    case 'e':
+        scorpionRot[0] = -1.0;
+        scorpionRot[1] = 0.0;
+        scorpionRot[2] = 1.0;
+        scorpionRot[3] = 0.0;
+        scorpionAngle += scorpionRot[0];
+        break;
+
+    default: 
+        scorpionVel[0] = 0.0;
+        scorpionVel[1] = 0.0;
+        scorpionVel[2] = 0.0;
+
+        scorpionRot[0] = 0.0;
+        scorpionRot[1] = 0.0;
+        scorpionRot[2] = 0.0;
+        scorpionRot[3] = 0.0;
+        break;
+
+    }
+
+}
+
 
 
 void display() {
@@ -228,7 +379,7 @@ void display() {
     //light is rotating with object
     glEnable(GL_LIGHTING);
     glEnable(GL_LIGHT0);
-    GLfloat light_pos[] = { 5.0, 3.0, 1.0, 1.0 };
+    GLfloat light_pos[] = { -5.0, 3.0, 1.0, 1.0 };
     glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
 
     glutSwapBuffers();
@@ -264,5 +415,6 @@ int main(int argc, char** argv) {
     init();
     glutIdleFunc(rotate);
     glutPassiveMotionFunc(mouseMove);
+    glutKeyboardFunc(keyPressed);
     glutMainLoop();
 }
